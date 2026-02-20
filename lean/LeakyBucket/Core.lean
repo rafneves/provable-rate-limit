@@ -37,16 +37,46 @@ example : allowRequest
   { last := 0, now := 1, monotonic := by decide }
   { level := 10 } = true := by decide
 
+/-! ## Safety Properties -/
 
+
+theorem allowRequest_iff_below_capacity (c : BucketConfiguration) (window : TimeWindow) (s : BucketState) :
+  allowRequest c window s = true ↔ s.levelAfterLeak c window < c.capacity := by
+  simp [allowRequest]
+
+/--/ Guarantee that allowing a request and updating the bucket are consistent: if a request is allowed,
+     the bucket level increases by exactly one.
+ -/
 theorem update_consistent_with_allow (c : BucketConfiguration) (window : TimeWindow) (s : BucketState) :
-  (allowRequest c window s = true) → (updateBucketState c window s).level = (s.levelAfterLeak c window) + 1 :=
-by
-  sorry
+  (allowRequest c window s = true) → (updateBucketState c window s).level = (s.levelAfterLeak c window) + 1 := by
+  intro h_allow
+  rw [allowRequest_iff_below_capacity] at h_allow
+  unfold updateBucketState
+  simp [updateBucketState.nextLevel, if_pos h_allow]
+
+
+theorem levelAfterLeak_at_most_original (c : BucketConfiguration) (window : TimeWindow) (s : BucketState) :
+  s.levelAfterLeak c window ≤ s.level := by
+  unfold BucketState.levelAfterLeak
+  split <;> omega
+
 
 theorem update_preserves_capacity_bound (c : BucketConfiguration) (window : TimeWindow) (s : BucketState) :
-  s.level ≤ c.capacity → (updateBucketState c window s).level ≤ c.capacity :=
-by
-  sorry
+  s.level ≤ c.capacity → (updateBucketState c window s).level ≤ c.capacity := by
+  intro h_level_at_most_capacity
+  unfold updateBucketState
+  simp only [updateBucketState.nextLevel]
+  split <;> simp
+  · omega
+  · have := levelAfterLeak_at_most_original c window s; omega
+
+
+
+
+
+
+
+
 
 
 
