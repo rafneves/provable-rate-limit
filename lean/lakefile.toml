@@ -1,0 +1,7 @@
+name = "LeakyBucket"
+version = "0.1.0"
+defaultTargets = ["LeakyBucket"]
+
+[[lean_lib]]
+name = "LeakyBucket"
+leanOptions = [{ name = "autoImplicit", value = false }]
