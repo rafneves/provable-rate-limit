@@ -47,12 +47,18 @@ theorem allowRequest_iff_below_capacity (c : BucketConfiguration) (window : Time
 /--/ Guarantee that allowing a request and updating the bucket are consistent: if a request is allowed,
      the bucket level increases by exactly one.
  -/
-theorem update_consistent_with_allow (c : BucketConfiguration) (window : TimeWindow) (s : BucketState) :
-  (allowRequest c window s = true) → (updateBucketState c window s).level = (s.levelAfterLeak c window) + 1 := by
-  intro h_allow
-  rw [allowRequest_iff_below_capacity] at h_allow
+theorem update_consistent_with_decision (c : BucketConfiguration) (window : TimeWindow) (s : BucketState) :
+    allowRequest c window s = true ↔
+    (updateBucketState c window s).level = s.levelAfterLeak c window + 1 := by
+  rw [allowRequest_iff_below_capacity]
   unfold updateBucketState
-  simp [updateBucketState.nextLevel, if_pos h_allow]
+  simp only [updateBucketState.nextLevel]
+  constructor
+  · intro h; simp [if_pos h]
+  · intro h
+    split at h
+    · rename_i hlt; exact hlt
+    · simp at h
 
 
 theorem levelAfterLeak_at_most_original (c : BucketConfiguration) (window : TimeWindow) (s : BucketState) :
