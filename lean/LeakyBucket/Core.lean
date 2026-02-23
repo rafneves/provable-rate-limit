@@ -70,15 +70,16 @@ theorem update_preserves_capacity_bound (c : BucketConfiguration) (window : Time
   · omega
   · have := levelAfterLeak_at_most_original c window s; omega
 
-
-
-
-
-
-
-
-
-
-
-
-end LeakyBucket
+theorem request_allowed_after_level_plus_one_window (c : BucketConfiguration) (s : BucketState)
+    (hLeak : c.leakRate > 0) (hCap : c.capacity > 0) :
+    allowRequest c ⟨0, s.level + 1, by simp⟩ s = true := by
+  rw [allowRequest_iff_below_capacity]
+  have bucketDrains : s.levelAfterLeak c ⟨0, s.level + 1, Nat.zero_le _⟩ = 0 := by
+    unfold BucketState.levelAfterLeak
+    simp only [BucketState.levelAfterLeak.leaked, TimeWindow.elapsed, Nat.sub_zero]
+    have leakRateNeverReducesAmount : ∀ n : Nat, n ≤ n * c.leakRate := fun n =>
+      Nat.le_mul_of_pos_right n hLeak
+    have windowLeaksAtLeastLevelPlusOne := leakRateNeverReducesAmount (s.level + 1)
+    split <;> omega
+  rw [bucketDrains]
+  exact hCap
