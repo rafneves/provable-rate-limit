@@ -3,10 +3,12 @@ namespace LeakyBucket
 structure BucketConfiguration where
   capacity : Nat
   leakRate : Nat
+  deriving Inhabited
 
 structure BucketState where
   level : Nat
   lastUpdate : Nat
+  deriving Inhabited
 
 structure ProcessRequestResult where
   newState  : BucketState
