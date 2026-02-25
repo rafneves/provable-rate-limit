@@ -79,11 +79,19 @@ theorem processRequest_preserves_capacity (c : BucketConfiguration) (now : Nat) 
   have := levelAfterLeak_le_level c now s
   unfold processRequest; simp only [processRequest.nextLevel]; split <;> simp <;> omega
 
+/-! ## Well-Configuredness -/
+
+-- A configuration is a real rate limiter (not a kill switch).
+-- capacity = 0 or leakRate = 0 are valid operator choices to immediately deny all
+-- requests, but liveness only holds when neither degenerate mode is active.
+def WellConfigured (c : BucketConfiguration) : Prop :=
+  c.capacity > 0 ∧ c.leakRate > 0
+
 /-! ## Liveness Properties -/
 
--- Given enough elapsed time, requests are always eventually allowed
+-- Given a well configured instance and enough elapsed time, requests are always eventually allowed
 theorem request_allowed_when_elapsed_sufficient (c : BucketConfiguration) (s : BucketState) (now : Nat)
-    (hEnoughTime : now ≥ s.lastUpdate + s.level + 1) (hLeak : c.leakRate > 0) (hCap : c.capacity > 0) :
+    (hWC : WellConfigured c) (hEnoughTime : now ≥ s.lastUpdate + s.level + 1) :
     (processRequest c now s).isAllowed = true := by
-  rw [processRequest_isAllowed_iff, levelAfterLeak_eq_zero_when_drained c s now hEnoughTime hLeak]
-  exact hCap
+  rw [processRequest_isAllowed_iff, levelAfterLeak_eq_zero_when_drained c s now hEnoughTime hWC.right]
+  exact hWC.left
