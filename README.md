@@ -1,12 +1,20 @@
 # Provable Rate Limiter
 
-A formally verified rate limiter based on the Leaky Bucket algorithm, specified and proved correct in Lean 4.
+A formally verified rate limiter in Lean 4, with a working FFI bridge to Go. The goal is not a production rate limiter — it is to answer a concrete question: **what can be formally guaranteed, and where does the guarantee stop?**
 
 ## Algorithm
 
-This project implements the **continuous-state leaky bucket algorithm** as inspired in ITU-T Recommendation I.371[^1] for the Generic Cell Rate Algorithm (GCRA). The standard describes it as "a finite capacity bucket whose real-valued content drains out at a continuous rate of 1 unit of content per time unit and whose content is increased by the increment T for each conforming cell" [Annex A, p. 87].
+The continuous-state leaky bucket (GCRA) as specified in ITU-T I.371 [Annex A]: a bucket of fixed capacity drains continuously at a fixed rate; each admitted request adds one unit to the level; a request is denied when the bucket is full. The same algorithm governs API rate limiting at Shopify and others.
 
-The same algorithm is widely adopted for API rate limiting. Shopify, for instance, uses the leaky bucket to govern all its API traffic: each admitted request adds to a bucket that drains at a fixed rate, and requests are throttled with HTTP 429 when the bucket is full.[^2]
+## What Is Proved
+
+`LeakyBucket/Core.lean` contains the full specification and proofs. The key properties:
+
+- **Safety**: the bucket level never exceeds capacity.
+- **Liveness**: given a `WellConfigured` instance (capacity > 0, leakRate > 0) and sufficient elapsed time, requests are always eventually allowed.
+
+`WellConfigured` makes the liveness precondition explicit: capacity = 0 or leakRate = 0 are valid configurations that immediately deny all requests. The theorem holds only when neither degenerate case is active.
+
 
 ## References
 
