@@ -107,7 +107,7 @@ theorem processRequest_isAllowed_iff (c : BucketConfiguration) (now : Nat) (s : 
     rw [iff_false_intro hCapacityExceeded]
     simp
 
-theorem processRequest_allowed_iff_state_1 (c : BucketConfiguration) (now : Nat) (s : BucketState) :
+theorem processRequest_allowed_iff_state (c : BucketConfiguration) (now : Nat) (s : BucketState) :
     (processRequest c now s).isAllowed = true ↔
     (processRequest c now s).newState = { level := s.levelAfterLeak c now + 1, lastUpdate := now } := by
   -- Expand the processRequest logic to access the internal branching logic.
@@ -154,7 +154,7 @@ theorem processRequest_allowed_iff_state_1 (c : BucketConfiguration) (now : Nat)
       -- This proves the "Updated State" on a "Denied Request" is a logical impossibility.
       exact Nat.succ_ne_self level h_level_simplified
 
-theorem processRequest_preserves_capacity_1 (c : BucketConfiguration) (now : Nat) (s : BucketState)
+theorem processRequest_preserves_capacity (c : BucketConfiguration) (now : Nat) (s : BucketState)
     (hLevelValid : s.level ≤ c.capacity) :
     (processRequest c now s).newState.level ≤ c.capacity := by
   unfold processRequest
