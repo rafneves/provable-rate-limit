@@ -87,7 +87,7 @@ theorem processRequest_isAllowed_iff (c : BucketConfiguration) (now : Nat) (s : 
 
 theorem processRequest_allowed_iff_state (c : BucketConfiguration) (now : Nat) (s : BucketState) :
     (processRequest c now s).isAllowed = true ↔
-    (processRequest c now s).newState = { level := s.levelAfterLeak c now + 1, lastUpdate := now } := by
+    (processRequest c now s).newState = { level := s.levelAfterLeak c now + 1, lastUpdate := max now s.lastUpdate } := by
   -- Expand the processRequest logic to access the internal branching logic.
   unfold processRequest
   simp only [processRequest.nextLevel]
@@ -115,9 +115,10 @@ theorem processRequest_allowed_iff_state (c : BucketConfiguration) (now : Nat) (
               unfold BucketState.levelAfterLeak at h_level
               unfold BucketState.levelAfterLeak.leaked BucketState.levelAfterLeak.elapsed at h_level
 
-              -- Since the timestamps match (now = lastUpdate), time elapsed is zero.
-              rw [h_time] at h_level
-              rw [Nat.sub_self] at h_level
+              -- Since the timestamp didn't advance (now ≤ lastUpdate), time elapsed is zero.
+              have h_le : now ≤ lastUpdate := by
+                rw [h_time]; exact Nat.le_max_left now lastUpdate
+              rw [Nat.sub_eq_zero_of_le h_le] at h_level
 
               -- With zero time elapsed, the leak is zero.
               -- This reduces the state update equation to: level = level + 1.
@@ -153,8 +154,8 @@ theorem processRequest_preserves_capacity (c : BucketConfiguration) (now : Nat) 
 /-! ## Well-Configuredness -/
 
 -- A configuration is a real rate limiter (not a kill switch).
--- capacity = 0 or leakRate = 0 are valid operator choices to immediately deny all
--- requests, but liveness only holds when neither degenerate mode is active.
+-- capacity = 0 (deny everything) or leakRate = 0 (deny everything once it is full) are
+-- valid operator choices, but liveness only holds when neither degenerate mode is active.
 def WellConfigured (c : BucketConfiguration) : Prop :=
   c.capacity > 0 ∧ c.leakRate > 0
 

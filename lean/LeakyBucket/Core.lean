@@ -22,7 +22,7 @@ def BucketState.levelAfterLeak (config : BucketConfiguration) (now : Nat) (s : B
 
 def processRequest (config : BucketConfiguration) (now : Nat) (s : BucketState) : ProcessRequestResult :=
   if nextLevel < config.capacity then
-    { newState := { level := nextLevel + 1, lastUpdate := now },
+    { newState := { level := nextLevel + 1, lastUpdate := max now s.lastUpdate },
       isAllowed := true }
   else
     { newState := s,
