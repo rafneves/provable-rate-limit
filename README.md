@@ -8,13 +8,13 @@ The continuous-state leaky bucket (GCRA) as specified in ITU-T I.371 [Annex A]: 
 
 ## What Is Proved
 
-`LeakyBucket/Core.lean` contains the full specification and proofs. The key properties:
+`LeakyBucket/Core.lean` contains only the algorithm, and the theorems about it are in `LeakyBucket/Thm`. The key properties:
 
-- **Safety**: the bucket level never exceeds capacity.
-- **Liveness**: given a `WellConfigured` instance (capacity > 0, leakRate > 0) and sufficient elapsed time, requests are always eventually allowed.
+- **Safety** ([`Thm/Request.lean`](lean/LeakyBucket/Thm/Request.lean)): if the bucket level starts within capacity, processing a request keeps it within capacity.
+- **Rate limit** ([`Thm/RateLimit.lean`](lean/LeakyBucket/Thm/RateLimit.lean)): in any window of time, at most `capacity + elapsed * leakRate` requests are allowed. Timestamps can arrive in any order inside the window, because the bucket never lets its own time go backwards.
+- **Liveness** ([`Thm/Request.lean`](lean/LeakyBucket/Thm/Request.lean)): given a `WellConfigured` instance (capacity > 0, leakRate > 0) and sufficient elapsed time since the last admitted request, the next request is allowed.
 
-`WellConfigured` makes the liveness precondition explicit: capacity = 0 or leakRate = 0 are valid configurations that immediately deny all requests. The theorem holds only when neither degenerate case is active.
-
+`WellConfigured` makes the liveness precondition explicit: with capacity = 0 every request is denied, and with leakRate = 0 the bucket never drains, so requests are denied once it fills up. Both are valid configurations. The theorem holds only when neither degenerate case is active.
 
 ## References
 
