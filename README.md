@@ -16,6 +16,8 @@ The continuous-state leaky bucket (GCRA) as specified in ITU-T I.371 [Annex A]: 
 
 `WellConfigured` makes the liveness precondition explicit: with capacity = 0 every request is denied, and with leakRate = 0 the bucket never drains, so requests are denied once it fills up. Both are valid configurations. The theorem holds only when neither degenerate case is active.
 
+These proofs are written step by step, to show why each theorem is true. [`Thm/UsingTactics.lean`](lean/LeakyBucket/Thm/UsingTactics.lean) proves the same theorems again with [`grind`](https://lean-lang.org/doc/reference/latest/The--grind--tactic/), to show how short they can be when Lean finds most of the steps.
+
 ## References
 
 [^1]: ITU-T, "Traffic control and congestion control in B-ISDN," Recommendation I.371, International Telecommunication Union, March 2004. <https://www.itu.int/rec/T-REC-I.371-200403-I/en>
