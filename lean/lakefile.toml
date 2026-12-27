@@ -4,4 +4,6 @@ defaultTargets = ["LeakyBucket"]
 
 [[lean_lib]]
 name = "LeakyBucket"
+# All the files, so the proofs are checked even though the compiled code does not import them.
+globs = ["LeakyBucket.*"]
 leanOptions = [{ name = "autoImplicit", value = false }]

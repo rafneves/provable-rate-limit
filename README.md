@@ -8,10 +8,10 @@ The continuous-state leaky bucket (GCRA) as specified in ITU-T I.371 [Annex A]: 
 
 ## What Is Proved
 
-`LeakyBucket/Core.lean` contains the full specification and proofs. The key properties:
+`LeakyBucket/Core.lean` contains only the algorithm, and the theorems about it are in `LeakyBucket/Thm`. The key properties:
 
-- **Safety**: the bucket level never exceeds capacity.
-- **Liveness**: given a `WellConfigured` instance (capacity > 0, leakRate > 0) and sufficient elapsed time, requests are always eventually allowed.
+- **Safety** ([`Thm/Request.lean`](lean/LeakyBucket/Thm/Request.lean)): the bucket level never exceeds capacity.
+- **Liveness** ([`Thm/Request.lean`](lean/LeakyBucket/Thm/Request.lean)): given a `WellConfigured` instance (capacity > 0, leakRate > 0) and sufficient elapsed time, requests are always eventually allowed.
 
 `WellConfigured` makes the liveness precondition explicit: capacity = 0 or leakRate = 0 are valid configurations that immediately deny all requests. The theorem holds only when neither degenerate case is active.
 
